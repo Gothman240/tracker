@@ -8,9 +8,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.example.compas.feature.profiles.HomeScreen
-import com.example.compas.feature.profiles.HomeViewModel
-import com.example.compas.feature.profiles.ProfileEditorScreen
+import com.example.compas.ui.screens.ActiveSessionScreen
+import com.example.compas.ui.screens.ActiveSessionViewModel
+import com.example.compas.ui.screens.HomeScreen
+import com.example.compas.ui.screens.HomeViewModel
+import com.example.compas.ui.screens.ProfileEditorScreen
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -58,18 +60,11 @@ fun NavigationWrapper(
         }
 
         composable<ActiveSessionRoute> {
-            HomeScreen(
-                viewModel = viewModel,
-                onNavigateToCreate = {
-                    viewModel.selectProfileForEdit(null)
-                    navController.navigate(EditorRoute(profileId = null))
-                },
-                onNavigateToEdit = { profile ->
-                    viewModel.selectProfileForEdit(profile)
-                    navController.navigate(EditorRoute(profileId = profile.id))
-                },
-                onNavigateToActiveSession = {
-                    // Already in active session
+            val sessionViewModel: ActiveSessionViewModel = koinViewModel()
+            ActiveSessionScreen(
+                viewModel = sessionViewModel,
+                onBack = {
+                    navController.popBackStack()
                 }
             )
         }

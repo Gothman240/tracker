@@ -1,16 +1,15 @@
 package com.example.compas.ui.theme
 
-import android.app.Activity
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-private val StitchDarkColorScheme = darkColorScheme(
+private val CompasDarkColorScheme = darkColorScheme(
     primary = Primary,
     onPrimary = OnPrimary,
     primaryContainer = PrimaryContainer,
@@ -43,8 +42,8 @@ private val StitchDarkColorScheme = darkColorScheme(
 
 @Composable
 fun CompasTheme(
-    darkTheme: Boolean = true, // Stitch is dark-first culinary companion
-    dynamicColor: Boolean = false, // Enforce Stitch signature branding colors
+    darkTheme: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -52,10 +51,11 @@ fun CompasTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        else -> StitchDarkColorScheme
+        else -> CompasDarkColorScheme
     }
 
-    MaterialTheme(
+    MaterialExpressiveTheme(
+        motionScheme = MotionScheme.expressive(),
         colorScheme = colorScheme,
         typography = Typography,
         shapes = CompasShapes,

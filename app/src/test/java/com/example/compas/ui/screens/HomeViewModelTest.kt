@@ -1,7 +1,9 @@
-package com.example.compas.feature.profiles
+package com.example.compas.ui.screens
 
+import com.example.compas.domain.model.ActiveSession
 import com.example.compas.domain.model.PreparationEvent
 import com.example.compas.domain.model.PreparationProfile
+import com.example.compas.domain.repository.ActiveSessionRepository
 import com.example.compas.domain.repository.PreparationProfileRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,18 +43,51 @@ class FakePreparationProfileRepository : PreparationProfileRepository {
     }
 }
 
+class FakeActiveSessionRepository : ActiveSessionRepository {
+    private val sessionFlow = MutableStateFlow<ActiveSession?>(null)
+
+    override fun getActiveSession(): Flow<ActiveSession?> = sessionFlow.asStateFlow()
+
+    override suspend fun getActiveSessionSync(): ActiveSession? = sessionFlow.value
+
+    override suspend fun startActiveSession(session: ActiveSession) {
+        sessionFlow.value = session
+    }
+
+    override suspend fun updatePauseState(sessionId: String, isPaused: Boolean, elapsedPausedMillis: Long) {
+        sessionFlow.value = sessionFlow.value?.copy(isPaused = isPaused, elapsedPausedMillis = elapsedPausedMillis)
+    }
+
+    override suspend fun updateEventCompletion(eventId: String, isCompleted: Boolean) {
+        sessionFlow.value?.let { session ->
+            val updatedEvents = session.events.map { if (it.id == eventId) it.copy(isCompleted = isCompleted) else it }
+            sessionFlow.value = session.copy(events = updatedEvents)
+        }
+    }
+
+    override suspend fun updateSessionStatus(sessionId: String, status: String) {
+        sessionFlow.value = sessionFlow.value?.copy(status = status)
+    }
+
+    override suspend fun clearActiveSessions() {
+        sessionFlow.value = null
+    }
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
-    private lateinit var repository: FakePreparationProfileRepository
+    private lateinit var profileRepository: FakePreparationProfileRepository
+    private lateinit var activeSessionRepository: FakeActiveSessionRepository
     private lateinit var viewModel: HomeViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        repository = FakePreparationProfileRepository()
-        viewModel = HomeViewModel(repository)
+        profileRepository = FakePreparationProfileRepository()
+        activeSessionRepository = FakeActiveSessionRepository()
+        viewModel = HomeViewModel(profileRepository, activeSessionRepository)
     }
 
     @After
@@ -95,8 +130,8 @@ class HomeViewModelTest {
         viewModel.startSession("p2")
 
         var state = viewModel.uiState.value
-        assertTrue(state is HomeUiState.ActiveSession)
-        val activeState = state as HomeUiState.ActiveSession
+        assertTrue(state is HomeUiState.ActiveSessionState)
+        val activeState = state as HomeUiState.ActiveSessionState
         assertEquals("Sopa", activeState.activeSession.name)
 
         // Edit profile after starting session
@@ -105,7 +140,7 @@ class HomeViewModelTest {
 
         // Verify active session snapshot retains original name "Sopa"
         state = viewModel.uiState.value
-        assertTrue(state is HomeUiState.ActiveSession)
-        assertEquals("Sopa", (state as HomeUiState.ActiveSession).activeSession.name)
+        assertTrue(state is HomeUiState.ActiveSessionState)
+        assertEquals("Sopa", (state as HomeUiState.ActiveSessionState).activeSession.name)
     }
 }

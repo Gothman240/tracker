@@ -1,4 +1,4 @@
-package com.example.compas.feature.profiles
+package com.example.compas.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
