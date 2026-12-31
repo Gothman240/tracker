@@ -53,8 +53,8 @@ fun ProfileEditorScreen(
     onSave: (PreparationProfile) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
-    onAddEvent: () -> Unit = {},
-    onEditEvent: (PreparationEvent) -> Unit = {},
+    onAddEvent: (Int) -> Unit = {},
+    onEditEvent: (PreparationEvent, Int) -> Unit = { _, _ -> },
     onDeleteEvent: (PreparationEvent) -> Unit = {}
 ) {
     var name by remember { mutableStateOf(profileToEdit?.name ?: "") }
@@ -121,7 +121,7 @@ fun ProfileEditorScreen(
 
                 // Clickable Events Container Card matching the design screenshot
                 Card(
-                    onClick = onAddEvent,
+                    onClick = { onAddEvent(durationMinutes) },
                     shape = RoundedCornerShape(28.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -182,7 +182,7 @@ fun ProfileEditorScreen(
                     )
                     OutlinedButton(
                         modifier = Modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight),
-                        onClick = onAddEvent,
+                        onClick = { onAddEvent(durationMinutes) },
                         shape = RoundedCornerShape(20.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -207,13 +207,13 @@ fun ProfileEditorScreen(
                 ) {
                     items(events, key = { it.title + it.scheduledOffsetMinutes }) { event ->
                         CompasSwipeableCard(
-                            onEdit = { onEditEvent(event) },
+                            onEdit = { onEditEvent(event, durationMinutes) },
                             onDelete = { eventPendingDelete = event },
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Card(
-                                onClick = { onEditEvent(event) },
+                                onClick = { onEditEvent(event, durationMinutes) },
                                 shape = RoundedCornerShape(16.dp),
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surfaceContainer

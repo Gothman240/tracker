@@ -58,12 +58,10 @@ fun NavigationWrapper(
                 onCancel = {
                     navController.popBackStack()
                 },
-                onAddEvent = {
-                    val duration = profileToEdit?.estimatedDurationMinutes ?: 15
+                onAddEvent = { duration ->
                     navController.navigate(EventEditorRoute(profileId = route.profileId ?: "new", maxDurationMinutes = duration))
                 },
-                onEditEvent = { event ->
-                    val duration = profileToEdit?.estimatedDurationMinutes ?: 15
+                onEditEvent = { _, duration ->
                     navController.navigate(EventEditorRoute(profileId = route.profileId ?: "new", maxDurationMinutes = duration))
                 },
                 onDeleteEvent = { event ->

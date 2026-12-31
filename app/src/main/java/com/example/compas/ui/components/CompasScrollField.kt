@@ -96,6 +96,15 @@ fun CompasMinuteScrollField(
         }
     }
 
+    LaunchedEffect(scrollFieldState.selectedOption) {
+        if (!isManualInput) {
+            val newValue = minVal + scrollFieldState.selectedOption
+            if (newValue != value) {
+                onValueChanged(newValue)
+            }
+        }
+    }
+
     LaunchedEffect(isManualInput) {
         if (isManualInput) {
             focusRequester.requestFocus()
