@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -22,43 +20,47 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.compas.domain.model.PreparationEvent
 import com.example.compas.domain.model.PreparationProfile
+import com.example.compas.ui.components.CompasMinuteScrollField
+import com.example.compas.ui.components.CompasOutlinedTextField
+import com.example.compas.ui.theme.CompasTheme
 
 @Composable
 fun ProfileEditorScreen(
     profileToEdit: PreparationProfile?,
     onSave: (PreparationProfile) -> Unit,
     onCancel: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenEvents: () -> Unit = {}
 ) {
     var name by remember { mutableStateOf(profileToEdit?.name ?: "") }
-    var durationMinutes by remember { mutableStateOf(profileToEdit?.estimatedDurationMinutes?.toString() ?: "10") }
-    var eventTitle by remember { mutableStateOf("") }
-    var eventOffset by remember { mutableStateOf("2") }
+    var durationMinutes by remember { mutableIntStateOf(profileToEdit?.estimatedDurationMinutes ?: 10) }
     var events by remember { mutableStateOf(profileToEdit?.events ?: emptyList()) }
 
     Scaffold(
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             // Header with back button
             Row(
@@ -73,186 +75,145 @@ fun ProfileEditorScreen(
                     )
                 }
                 Text(
-                    text = if (profileToEdit == null) "Crear preparación" else "Editar preparación",
+                    text = if (profileToEdit == null) "Nueva preparación" else "Editar preparación",
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
-            // Name field
-            OutlinedTextField(
+            // Profile Name Field using CompasOutlinedTextField
+            CompasOutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Nombre de la preparación") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                )
+                label = "Nombre"
             )
 
-            // Duration field
-            OutlinedTextField(
+            // Duration Field using CompasMinuteScrollField
+            CompasMinuteScrollField(
+                label = "Duración estimada",
                 value = durationMinutes,
-                onValueChange = { durationMinutes = it },
-                label = { Text("Duración total estimada (minutos)") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                )
+                onValueChanged = { durationMinutes = it },
+                maxMinutes = 240
             )
 
             Text(
-                text = "Recordatorios y Eventos (${events.size})",
+                text = "Eventos y recordatorios",
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onSurface
             )
 
-            // Event form row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedTextField(
-                    value = eventTitle,
-                    onValueChange = { eventTitle = it },
-                    label = { Text("Acción (ej. Revolver)") },
-                    modifier = Modifier.weight(2f),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                    )
-                )
-
-                OutlinedTextField(
-                    value = eventOffset,
-                    onValueChange = { eventOffset = it },
-                    label = { Text("Minuto") },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                    )
-                )
-            }
-
-            Button(
-                onClick = {
-                    if (eventTitle.isNotBlank()) {
-                        val offset = eventOffset.toIntOrNull() ?: 2
-                        events = events + PreparationEvent(
-                            title = eventTitle,
-                            scheduledOffsetMinutes = offset
-                        )
-                        eventTitle = ""
-                    }
-                },
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.primary
+            // Clickable Events Container Card matching the design screenshot
+            Card(
+                onClick = onOpenEvents,
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer
                 ),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(imageVector = Icons.Default.Add, contentDescription = null)
-                Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-                Text(text = "Agregar evento", style = MaterialTheme.typography.labelLarge)
-            }
-
-            // Added events list
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                items(events) { event ->
-                    Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
-                        ),
-                        modifier = Modifier.fillMaxWidth()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.height(48.dp)
                     ) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
                         ) {
-                            Text(
-                                text = "Minuto ${event.scheduledOffsetMinutes}: ${event.title}",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = null
                             )
-                            IconButton(onClick = { events = events - event }) {
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = "Eliminar evento",
-                                    tint = MaterialTheme.colorScheme.error
-                                )
-                            }
                         }
+                    }
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (events.isEmpty()) "Agregar primer evento" else "${events.size} eventos configurados",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "Creá un recordatorio para esta preparación",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
 
-            // Bottom Buttons
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Button(
-                    onClick = onCancel,
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(56.dp)
-                ) {
-                    Text("Cancelar", style = MaterialTheme.typography.labelLarge)
-                }
+            Spacer(modifier = Modifier.weight(1f))
 
-                Button(
-                    onClick = {
-                        if (name.isNotBlank()) {
-                            val duration = durationMinutes.toIntOrNull() ?: 10
-                            val profile = PreparationProfile(
-                                id = profileToEdit?.id ?: java.util.UUID.randomUUID().toString(),
-                                name = name,
-                                estimatedDurationMinutes = duration,
-                                events = events
-                            )
-                            onSave(profile)
-                        }
-                    },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(56.dp)
-                ) {
-                    Text("Guardar", style = MaterialTheme.typography.labelLarge)
-                }
+            // Bottom Action Button (e.g. Crear perfil)
+            Button(
+                onClick = {
+                    if (name.isNotBlank()) {
+                        val profile = PreparationProfile(
+                            id = profileToEdit?.id ?: java.util.UUID.randomUUID().toString(),
+                            name = name,
+                            estimatedDurationMinutes = durationMinutes,
+                            events = events
+                        )
+                        onSave(profile)
+                    }
+                },
+                shape = RoundedCornerShape(28.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+            ) {
+                Text(
+                    text = if (profileToEdit == null) "Crear perfil" else "Guardar cambios",
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
         }
+    }
+}
+
+@Preview(name = "Profile Editor - New", showBackground = true)
+@Composable
+fun ProfileEditorNewPreview() {
+    CompasTheme(darkTheme = true) {
+        ProfileEditorScreen(
+            profileToEdit = null,
+            onSave = {},
+            onCancel = {}
+        )
+    }
+}
+
+@Preview(name = "Profile Editor - Edit", showBackground = true)
+@Composable
+fun ProfileEditorEditPreview() {
+    CompasTheme(darkTheme = true) {
+        ProfileEditorScreen(
+            profileToEdit = PreparationProfile(
+                id = "1",
+                name = "Fideos con salsa",
+                estimatedDurationMinutes = 15,
+                events = listOf(
+                    PreparationEvent(title = "Hervir agua", scheduledOffsetMinutes = 5),
+                    PreparationEvent(title = "Agregar fideos", scheduledOffsetMinutes = 10)
+                )
+            ),
+            onSave = {},
+            onCancel = {}
+        )
     }
 }

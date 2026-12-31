@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
@@ -168,12 +169,13 @@ fun EmptyStateHome(
 
                 Text(
                     text = "Tu cocina, a tu ritmo",
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.headlineLargeEmphasized,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Text(
                     text = "Crea perfiles reutilizables para tus preparaciones habituales con tiempos estimados y recordatorios exactos.",
+                    textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -399,12 +401,11 @@ fun ExpressiveGeometricTimerIllustration(modifier: Modifier = Modifier) {
     LaunchedEffect(morphs) {
         while (true) {
             delay(3350.milliseconds)
-            morphProgress.snapTo(0f)
             morphProgress.animateTo(
                 targetValue = 1f,
                 animationSpec = spring(
-                    dampingRatio = 0.8f,
-                    stiffness = 200f
+                    dampingRatio = 0.72f,
+                    stiffness = 110f
                 )
             )
             currentMorphIndex = (currentMorphIndex + 1) % morphs.size
