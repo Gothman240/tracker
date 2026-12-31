@@ -1,4 +1,4 @@
-package com.example.compas.data.local
+package com.example.compas.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -6,25 +6,26 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity(
-    tableName = "events",
+    tableName = "active_session_events",
     foreignKeys = [
         ForeignKey(
-            entity = ProfileEntity::class,
+            entity = ActiveSessionEntity::class,
             parentColumns = ["id"],
-            childColumns = ["profileId"],
+            childColumns = ["sessionId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("profileId")]
+    indices = [Index("sessionId")]
 )
-data class EventEntity(
+data class ActiveSessionEventEntity(
     @PrimaryKey val id: String,
-    val profileId: String,
+    val sessionId: String,
     val title: String,
     val actionType: String,
     val scheduledOffsetMinutes: Int,
     val priority: String,
     val reminderMinutesBefore: Int,
     val enableFollowUps: Boolean,
-    val isCompleted: Boolean
+    val isCompleted: Boolean = false,
+    val postponeCount: Int = 0
 )

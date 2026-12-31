@@ -1,4 +1,4 @@
-package com.example.compas.data.local
+package com.example.compas.data.local.entity
 
 import androidx.room.Embedded
 import androidx.room.Relation

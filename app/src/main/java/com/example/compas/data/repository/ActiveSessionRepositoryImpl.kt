@@ -1,9 +1,9 @@
 package com.example.compas.data.repository
 
-import com.example.compas.data.local.ActiveSessionDao
-import com.example.compas.data.local.ActiveSessionEntity
-import com.example.compas.data.local.ActiveSessionEventEntity
-import com.example.compas.data.local.ActiveSessionWithEvents
+import com.example.compas.data.local.dao.ActiveSessionDao
+import com.example.compas.data.local.entity.ActiveSessionEntity
+import com.example.compas.data.local.entity.ActiveSessionEventEntity
+import com.example.compas.data.local.entity.ActiveSessionWithEvents
 import com.example.compas.domain.model.ActiveSession
 import com.example.compas.domain.model.ActionType
 import com.example.compas.domain.model.PreparationEvent
