@@ -51,6 +51,12 @@ fun NavigationWrapper(
             val profileToEdit by viewModel.editingProfile.collectAsState()
             ProfileEditorScreen(
                 profileToEdit = profileToEdit,
+                onNameChanged = { name ->
+                    viewModel.updateEditingProfileName(name)
+                },
+                onDurationChanged = { duration ->
+                    viewModel.updateEditingProfileDuration(duration)
+                },
                 onSave = { profile ->
                     viewModel.saveProfile(profile)
                     navController.popBackStack()

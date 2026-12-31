@@ -53,6 +53,8 @@ fun ProfileEditorScreen(
     onSave: (PreparationProfile) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    onNameChanged: (String) -> Unit = {},
+    onDurationChanged: (Int) -> Unit = {},
     onAddEvent: (Int) -> Unit = {},
     onEditEvent: (PreparationEvent, Int) -> Unit = { _, _ -> },
     onDeleteEvent: (PreparationEvent) -> Unit = {}
@@ -61,6 +63,12 @@ fun ProfileEditorScreen(
     var durationMinutes by remember { mutableIntStateOf(profileToEdit?.estimatedDurationMinutes ?: 10) }
     var events by remember { mutableStateOf(profileToEdit?.events ?: emptyList()) }
 
+    LaunchedEffect(profileToEdit?.name) {
+        profileToEdit?.name?.let { if (it != name) name = it }
+    }
+    LaunchedEffect(profileToEdit?.estimatedDurationMinutes) {
+        profileToEdit?.estimatedDurationMinutes?.let { if (it != durationMinutes) durationMinutes = it }
+    }
     LaunchedEffect(profileToEdit?.events) {
         profileToEdit?.events?.let { events = it }
     }
@@ -91,7 +99,7 @@ fun ProfileEditorScreen(
                     )
                 }
                 Text(
-                    text = if (profileToEdit == null) "Nueva preparación" else "Editar preparación",
+                    text = if (profileToEdit == null || profileToEdit.name.isBlank()) "Nueva preparación" else "Editar preparación",
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -100,7 +108,10 @@ fun ProfileEditorScreen(
             // Profile Name Field using CompasOutlinedTextField
             CompasOutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = {
+                    name = it
+                    onNameChanged(it)
+                },
                 label = "Nombre"
             )
 
@@ -108,7 +119,10 @@ fun ProfileEditorScreen(
             CompasMinuteScrollField(
                 label = "Duración estimada",
                 value = durationMinutes,
-                onValueChanged = { durationMinutes = it },
+                onValueChanged = {
+                    durationMinutes = it
+                    onDurationChanged(it)
+                },
                 maxMinutes = 60
             )
 
@@ -276,7 +290,7 @@ fun ProfileEditorScreen(
                     .height(56.dp)
             ) {
                 Text(
-                    text = if (profileToEdit == null) "Crear perfil" else "Guardar cambios",
+                    text = if (profileToEdit == null || profileToEdit.name.isBlank()) "Crear perfil" else "Guardar cambios",
                     style = MaterialTheme.typography.labelLarge
                 )
             }

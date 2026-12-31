@@ -48,7 +48,29 @@ class HomeViewModel(
     )
 
     fun selectProfileForEdit(profile: PreparationProfile?) {
-        _editingProfile.value = profile
+        _editingProfile.value = profile ?: PreparationProfile(
+            name = "",
+            estimatedDurationMinutes = 10,
+            events = emptyList()
+        )
+    }
+
+    fun updateEditingProfileName(name: String) {
+        val current = _editingProfile.value ?: PreparationProfile(
+            name = name,
+            estimatedDurationMinutes = 10,
+            events = emptyList()
+        )
+        _editingProfile.value = current.copy(name = name)
+    }
+
+    fun updateEditingProfileDuration(durationMinutes: Int) {
+        val current = _editingProfile.value ?: PreparationProfile(
+            name = "",
+            estimatedDurationMinutes = durationMinutes,
+            events = emptyList()
+        )
+        _editingProfile.value = current.copy(estimatedDurationMinutes = durationMinutes)
     }
 
     fun saveProfile(profile: PreparationProfile) {
@@ -59,7 +81,11 @@ class HomeViewModel(
     }
 
     fun addEventToEditingProfile(event: PreparationEvent) {
-        val current = _editingProfile.value ?: return
+        val current = _editingProfile.value ?: PreparationProfile(
+            name = "",
+            estimatedDurationMinutes = 10,
+            events = emptyList()
+        )
         val updatedEvents = current.events.toMutableList().apply { add(event) }
         _editingProfile.value = current.copy(events = updatedEvents)
     }
