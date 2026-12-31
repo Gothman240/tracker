@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val CompasDarkColorScheme = darkColorScheme(
+    surfaceContainer = SurfaceContainerHigh,
     primary = Primary,
     onPrimary = OnPrimary,
     primaryContainer = PrimaryContainer,
