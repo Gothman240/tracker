@@ -10,6 +10,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.compas.ui.screens.ActiveSessionScreen
 import com.example.compas.ui.screens.ActiveSessionViewModel
+import com.example.compas.ui.screens.EventEditorScreen
+import com.example.compas.ui.screens.EventEditorViewModel
 import com.example.compas.ui.screens.HomeScreen
 import com.example.compas.ui.screens.HomeViewModel
 import com.example.compas.ui.screens.ProfileEditorScreen
@@ -54,6 +56,26 @@ fun NavigationWrapper(
                     navController.popBackStack()
                 },
                 onCancel = {
+                    navController.popBackStack()
+                },
+                onOpenEvents = {
+                    val duration = profileToEdit?.estimatedDurationMinutes ?: 15
+                    navController.navigate(EventEditorRoute(profileId = route.profileId ?: "new", maxDurationMinutes = duration))
+                }
+            )
+        }
+
+        composable<EventEditorRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<EventEditorRoute>()
+            val eventViewModel: EventEditorViewModel = koinViewModel()
+            EventEditorScreen(
+                viewModel = eventViewModel,
+                maxDurationMinutes = route.maxDurationMinutes,
+                onEventSaved = { event ->
+                    // Pass event back or handle in editor
+                    navController.popBackStack()
+                },
+                onBack = {
                     navController.popBackStack()
                 }
             )

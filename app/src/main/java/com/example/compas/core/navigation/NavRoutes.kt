@@ -9,4 +9,7 @@ data object HomeRoute
 data class EditorRoute(val profileId: String? = null)
 
 @Serializable
+data class EventEditorRoute(val profileId: String, val maxDurationMinutes: Int)
+
+@Serializable
 data object ActiveSessionRoute

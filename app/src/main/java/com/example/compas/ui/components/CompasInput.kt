@@ -14,7 +14,9 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.compas.ui.theme.CompasTheme
 
 /**
  * Reusable OutlinedTextField with string validation and quick clear (X) button.
@@ -63,5 +65,33 @@ fun CompasOutlinedTextField(
                 modifier = Modifier.padding(start = 16.dp, top = 4.dp)
             )
         }
+    }
+}
+
+@Preview(name = "Compas Outlined Text Field - Light", showBackground = true)
+@Composable
+fun CompasOutlinedTextFieldPreview() {
+    CompasTheme(darkTheme = false) {
+        CompasOutlinedTextField(
+            value = "Salsa de tomate",
+            onValueChange = {},
+            label = "Nombre de preparación",
+            modifier = Modifier.padding(16.dp)
+        )
+    }
+}
+
+@Preview(name = "Compas Outlined Text Field Error - Dark", showBackground = true, backgroundColor = 0xFF180F23)
+@Composable
+fun CompasOutlinedTextFieldErrorDarkPreview() {
+    CompasTheme(darkTheme = true) {
+        CompasOutlinedTextField(
+            value = "",
+            onValueChange = {},
+            label = "Nombre de preparación",
+            isError = true,
+            errorMessage = "El nombre es obligatorio",
+            modifier = Modifier.padding(16.dp)
+        )
     }
 }
