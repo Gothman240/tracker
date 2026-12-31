@@ -89,7 +89,8 @@ La aplicación cuenta con entidades Room para `ProfileEntity` y `EventEntity`, y
 - **Componentes reutilizables:** 
   1. Chip scrolleable de acción con animación de icono a tilde en `ui/components/`.
   2. Diálogo de confirmación `CompasConfirmationDialog` en `ui/components/`.
-- **Navegación:** Pantalla completa propia en Navigation 3.
+  3. Tarjeta deslizable reutilizable `CompasSwipeableCard` en `ui/components/` con `shape` configurable para perfiles y eventos (soporta swipe para editar y eliminar con confirmación).
+- **Integración en `ProfileEditorScreen`:** Gestión de eventos configurados con visualización en lista mediante `CompasSwipeableCard`, botón `+ evento` (`modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)`) en la cabecera cuando existen eventos, y edición o borrado con diálogo de confirmación.
 - **Previews:** `@Preview` obligatoria en cada componente y pantalla creada.
 - **Persistencia:** Base de datos Room (`profiles`, `events`, `custom_actions`).
 

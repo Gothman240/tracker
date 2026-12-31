@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontSynthesis
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.compas.R
@@ -185,9 +186,9 @@ fun CompasMinuteScrollField(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "min",
-                        style = MaterialTheme.typography.displaySmallEmphasized.copy(
-                            brush = gradientBrush
-                        )
+                        style = MaterialTheme.typography.displaySmallEmphasized,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }

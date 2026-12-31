@@ -3,6 +3,7 @@ package com.example.compas.ui.screens
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.compas.domain.model.ActiveSession
+import com.example.compas.domain.model.PreparationEvent
 import com.example.compas.domain.model.PreparationProfile
 import com.example.compas.domain.repository.ActiveSessionRepository
 import com.example.compas.domain.repository.PreparationProfileRepository
@@ -55,6 +56,18 @@ class HomeViewModel(
             profileRepository.saveProfile(profile)
             _editingProfile.value = null
         }
+    }
+
+    fun addEventToEditingProfile(event: PreparationEvent) {
+        val current = _editingProfile.value ?: return
+        val updatedEvents = current.events.toMutableList().apply { add(event) }
+        _editingProfile.value = current.copy(events = updatedEvents)
+    }
+
+    fun removeEventFromEditingProfile(event: PreparationEvent) {
+        val current = _editingProfile.value ?: return
+        val updatedEvents = current.events.filter { it != event }
+        _editingProfile.value = current.copy(events = updatedEvents)
     }
 
     fun deleteProfile(id: String) {

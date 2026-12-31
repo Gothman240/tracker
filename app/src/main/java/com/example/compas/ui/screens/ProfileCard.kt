@@ -43,14 +43,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.compas.domain.model.ActiveSession
 import com.example.compas.domain.model.PreparationEvent
 import com.example.compas.domain.model.PreparationProfile
+import com.example.compas.ui.components.CompasSwipeableCard
 import com.example.compas.ui.theme.CompasTheme
+import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SwipeableProfileCard(
     profile: PreparationProfile,
@@ -60,104 +62,17 @@ fun SwipeableProfileCard(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (isLinkedToActiveSession) {
-        // When active, block swipeable behavior to prevent editing or deleting
+    CompasSwipeableCard(
+        isSwipeable = !isLinkedToActiveSession,
+        onEdit = onEdit,
+        onDelete = onDelete,
+        modifier = modifier
+    ) {
         ProfileCard(
             profile = profile,
-            isLinkedToActiveSession = true,
+            isLinkedToActiveSession = isLinkedToActiveSession,
             onStartSession = onStartSession,
-            onEdit = onEdit,
-            modifier = modifier
-        )
-    } else {
-        var hasTriggeredAction by remember { mutableStateOf(false) }
-
-        val dismissState = rememberSwipeToDismissBoxState(
-            confirmValueChange = { dismissValue ->
-                when (dismissValue) {
-                    SwipeToDismissBoxValue.StartToEnd -> {
-                        if (!hasTriggeredAction) {
-                            hasTriggeredAction = true
-                            onEdit()
-                        }
-                        false
-                    }
-                    SwipeToDismissBoxValue.EndToStart -> {
-                        if (!hasTriggeredAction) {
-                            hasTriggeredAction = true
-                            onDelete()
-                        }
-                        true
-                    }
-                    SwipeToDismissBoxValue.Settled -> {
-                        hasTriggeredAction = false
-                        false
-                    }
-                }
-            }
-        )
-
-        val haptic = LocalHapticFeedback.current
-        LaunchedEffect(dismissState.targetValue) {
-            if (dismissState.targetValue != SwipeToDismissBoxValue.Settled) {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            }
-        }
-
-        SwipeToDismissBox(
-            state = dismissState,
-            backgroundContent = {
-                val direction = dismissState.dismissDirection
-                val color by animateColorAsState(
-                    when (direction) {
-                        SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.primaryContainer
-                        SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.errorContainer
-                        else -> Color.Transparent
-                    },
-                    label = "dismiss_color"
-                )
-                val alignment = when (direction) {
-                    SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
-                    SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
-                    else -> Alignment.Center
-                }
-                val icon = when (direction) {
-                    SwipeToDismissBoxValue.StartToEnd -> Icons.Rounded.Edit
-                    SwipeToDismissBoxValue.EndToStart -> Icons.Rounded.Delete
-                    else -> null
-                }
-                val tint = when (direction) {
-                    SwipeToDismissBoxValue.StartToEnd -> MaterialTheme.colorScheme.onPrimaryContainer
-                    SwipeToDismissBoxValue.EndToStart -> MaterialTheme.colorScheme.onErrorContainer
-                    else -> Color.Transparent
-                }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(color, shape = RoundedCornerShape(28.dp, 8.dp, 28.dp, 8.dp))
-                        .padding(horizontal = 24.dp),
-                    contentAlignment = alignment
-                ) {
-                    icon?.let {
-                        Icon(
-                            imageVector = it,
-                            contentDescription = null,
-                            tint = tint,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                }
-            },
-            content = {
-                ProfileCard(
-                    profile = profile,
-                    isLinkedToActiveSession = false,
-                    onStartSession = onStartSession,
-                    onEdit = onEdit
-                )
-            },
-            modifier = modifier
+            onEdit = onEdit
         )
     }
 }
@@ -225,9 +140,9 @@ private fun ProfileCardContent(
                     )
                 }
                 Text(
-                    text = profile.name,
+                    text = profile.name.replaceFirstChar { it.uppercase() },
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -399,7 +314,7 @@ fun ProfileCardActivePreview() {
         Box(modifier = Modifier.padding(16.dp)) {
             ProfileCard(
                 profile = PreparationProfile(
-                    name = "Panqueques caseros",
+                    name = "panqueques caseros",
                     estimatedDurationMinutes = 20,
                     events = listOf(
                         PreparationEvent(title = "Batir huevos", scheduledOffsetMinutes = 2),
