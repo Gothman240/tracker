@@ -38,6 +38,10 @@ class ActiveSessionRepositoryImpl(
         activeSessionDao.updateEventCompletion(eventId, isCompleted)
     }
 
+    override suspend fun updateEventOffset(eventId: String, newOffsetMinutes: Int) {
+        activeSessionDao.updateEventOffset(eventId, newOffsetMinutes)
+    }
+
     override suspend fun updateSessionStatus(sessionId: String, status: String) {
         activeSessionDao.updateSessionStatus(sessionId, status)
     }

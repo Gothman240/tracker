@@ -39,6 +39,9 @@ interface ActiveSessionDao {
     @Query("UPDATE active_session_events SET isCompleted = :isCompleted WHERE id = :eventId")
     suspend fun updateEventCompletion(eventId: String, isCompleted: Boolean)
 
+    @Query("UPDATE active_session_events SET scheduledOffsetMinutes = :newOffsetMinutes WHERE id = :eventId")
+    suspend fun updateEventOffset(eventId: String, newOffsetMinutes: Int)
+
     @Query("UPDATE active_sessions SET status = :status WHERE id = :sessionId")
     suspend fun updateSessionStatus(sessionId: String, status: String)
 
