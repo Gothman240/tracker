@@ -66,7 +66,7 @@ fun CompasMinuteScrollField(
     value: Int,
     onValueChanged: (Int) -> Unit,
     maxMinutes: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var isManualInput by remember { mutableStateOf(false) }
     var textInput by remember { mutableStateOf(value.toString()) }
@@ -76,16 +76,18 @@ fun CompasMinuteScrollField(
     val itemCount = (maxMinutes - minVal) + 1
     val initialIndex = (value - minVal).coerceIn(0, (itemCount - 1).coerceAtLeast(0))
 
-    val scrollFieldState = rememberScrollFieldState(
-        itemCount = itemCount,
-        index = initialIndex
-    )
+    val scrollFieldState =
+        rememberScrollFieldState(
+            itemCount = itemCount,
+            index = initialIndex,
+        )
     val focusRequester = remember { FocusRequester() }
 
     val primaryColor = MaterialTheme.colorScheme.primary
-    val gradientBrush = remember(primaryColor) {
-        Brush.horizontalGradient(colors = listOf(Color.White, primaryColor))
-    }
+    val gradientBrush =
+        remember(primaryColor) {
+            Brush.horizontalGradient(colors = listOf(Color.White, primaryColor))
+        }
     val colors = ScrollFieldDefaults.colors()
     val fieldHeight = ScrollFieldDefaults.ScrollFieldHeight
 
@@ -125,23 +127,24 @@ fun CompasMinuteScrollField(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.bodyLargeEmphasized,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 IconButton(
@@ -153,42 +156,46 @@ fun CompasMinuteScrollField(
                             isError = false
                         }
                         isManualInput = !isManualInput
-                    }
+                    },
                 ) {
                     Icon(
-                        painter = painterResource(
-                            id = if (isManualInput) R.drawable.ic_swipe_vertical else R.drawable.ic_keyboard
-                        ),
+                        painter =
+                            painterResource(
+                                id = if (isManualInput) R.drawable.ic_swipe_vertical else R.drawable.ic_keyboard,
+                            ),
                         contentDescription = if (isManualInput) "Cambiar a modo scroll" else "Cambiar a modo teclado",
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(fieldHeight)
-                    .padding(horizontal = 8.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(fieldHeight)
+                        .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.Center,
             ) {
                 if (isManualInput) {
-                    val borderColor = if (isError) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
-                    }
+                    val borderColor =
+                        if (isError) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+                        }
 
                     Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(MaterialTheme.colorScheme.inverseOnSurface)
-                            .border(1.5.dp, borderColor, RoundedCornerShape(16.dp))
-                            .padding(horizontal = 12.dp),
-                        contentAlignment = Alignment.Center
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(MaterialTheme.colorScheme.inverseOnSurface)
+                                .border(1.5.dp, borderColor, RoundedCornerShape(16.dp))
+                                .padding(horizontal = 12.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
                         BasicTextField(
                             value = textInput,
@@ -204,21 +211,25 @@ fun CompasMinuteScrollField(
                                 }
                             },
                             singleLine = true,
-                            textStyle = MaterialTheme.typography.displayLargeEmphasized.copy(
-                                brush = gradientBrush,
-                                textAlign = TextAlign.Center
-                            ),
+                            textStyle =
+                                MaterialTheme.typography.displayLargeEmphasized.copy(
+                                    brush = gradientBrush,
+                                    textAlign = TextAlign.Center,
+                                ),
                             cursorBrush = SolidColor(primaryColor),
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                                imeAction = ImeAction.Done
-                            ),
-                            keyboardActions = KeyboardActions(
-                                onDone = { commitManualValue() }
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequester)
+                            keyboardOptions =
+                                KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
+                                    imeAction = ImeAction.Done,
+                                ),
+                            keyboardActions =
+                                KeyboardActions(
+                                    onDone = { commitManualValue() },
+                                ),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .focusRequester(focusRequester),
                         )
                     }
                 } else {
@@ -227,31 +238,36 @@ fun CompasMinuteScrollField(
                         modifier = Modifier.size(fieldHeight),
                         contentDescription = "$label entre $minVal y $maxMinutes",
                         fieldAccessibilityDescription = { index -> (minVal + index).toString() },
-                        colors = ScrollFieldDefaults.colors(
-                            containerColor = MaterialTheme.colorScheme.inverseOnSurface
-                        ),
+                        colors =
+                            ScrollFieldDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.inverseOnSurface,
+                            ),
                         field = { index, selected, enabled ->
                             val valueToShow = minVal + index
                             Box(modifier = Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) {
                                 Text(
                                     text = valueToShow.toString(),
-                                    style = (if (selected) {
-                                        MaterialTheme.typography.displayLargeEmphasized
-                                    } else {
-                                        MaterialTheme.typography.displaySmall
-                                    }).let { base ->
-                                        if (selected) base.copy(brush = gradientBrush) else base
-                                    },
-                                    color = if (selected) {
-                                        Color.Unspecified
-                                    } else if (enabled) {
-                                        colors.contentColor
-                                    } else {
-                                        colors.disabledContentColor
-                                    }
+                                    style =
+                                        (
+                                            if (selected) {
+                                                MaterialTheme.typography.displayLargeEmphasized
+                                            } else {
+                                                MaterialTheme.typography.displaySmall
+                                            }
+                                        ).let { base ->
+                                            if (selected) base.copy(brush = gradientBrush) else base
+                                        },
+                                    color =
+                                        if (selected) {
+                                            Color.Unspecified
+                                        } else if (enabled) {
+                                            colors.contentColor
+                                        } else {
+                                            colors.disabledContentColor
+                                        },
                                 )
                             }
-                        }
+                        },
                     )
                 }
 
@@ -260,7 +276,7 @@ fun CompasMinuteScrollField(
                     text = "min",
                     style = MaterialTheme.typography.displaySmallEmphasized,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
 
@@ -268,7 +284,7 @@ fun CompasMinuteScrollField(
                 Text(
                     text = "Ingresa un valor entre $minVal y $maxMinutes",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
         }
@@ -285,7 +301,7 @@ fun CompasMinuteScrollFieldPreview() {
                 label = "Duración total estimada",
                 value = minutes,
                 onValueChanged = { minutes = it },
-                maxMinutes = 120
+                maxMinutes = 120,
             )
         }
     }
@@ -301,9 +317,8 @@ fun CompasMinuteScrollFieldLightPreview() {
                 label = "Duración total estimada",
                 value = minutes,
                 onValueChanged = { minutes = it },
-                maxMinutes = 120
+                maxMinutes = 120,
             )
         }
     }
 }
-

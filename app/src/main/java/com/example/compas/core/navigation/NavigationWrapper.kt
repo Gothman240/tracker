@@ -65,10 +65,10 @@ fun NavigationWrapper(
                     navController.popBackStack()
                 },
                 onAddEvent = { duration ->
-                    navController.navigate(EventEditorRoute(profileId = route.profileId ?: "new", maxDurationMinutes = duration))
+                    navController.navigate(EventEditorRoute(profileId = route.profileId ?: "new", maxDurationMinutes = duration, eventIndex = null))
                 },
-                onEditEvent = { _, duration ->
-                    navController.navigate(EventEditorRoute(profileId = route.profileId ?: "new", maxDurationMinutes = duration))
+                onEditEvent = { _, index, duration ->
+                    navController.navigate(EventEditorRoute(profileId = route.profileId ?: "new", maxDurationMinutes = duration, eventIndex = index))
                 },
                 onDeleteEvent = { event ->
                     viewModel.removeEventFromEditingProfile(event)
@@ -79,11 +79,21 @@ fun NavigationWrapper(
         composable<EventEditorRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<EventEditorRoute>()
             val eventViewModel: EventEditorViewModel = koinViewModel()
+
+            route.eventIndex?.let { index ->
+                val profile = viewModel.editingProfile.value
+                val eventToEdit = profile?.events?.getOrNull(index)
+                if (eventToEdit != null) {
+                    eventViewModel.initForEvent(eventToEdit)
+                }
+            }
+
             EventEditorScreen(
                 viewModel = eventViewModel,
                 maxDurationMinutes = route.maxDurationMinutes,
+                isEditing = route.eventIndex != null,
                 onEventSaved = { event ->
-                    viewModel.addEventToEditingProfile(event)
+                    viewModel.addOrUpdateEditingProfileEvent(event, route.eventIndex)
                     navController.popBackStack()
                 },
                 onBack = {

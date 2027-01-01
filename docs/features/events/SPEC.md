@@ -92,6 +92,7 @@ La aplicación cuenta con entidades Room para `ProfileEntity` y `EventEntity`, y
   3. Tarjeta deslizable reutilizable `CompasSwipeableCard` en `ui/components/` con `shape` configurable para perfiles y eventos (soporta swipe para editar y eliminar con confirmación).
 - **Integración en `ProfileEditorScreen`:** Gestión de eventos configurados con visualización en lista mediante `CompasSwipeableCard`, botón `+ evento` (`modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight)`) en la cabecera cuando existen eventos, y edición o borrado con diálogo de confirmación.
 - **Creación en simultáneo (Draft State):** Permite configurar el perfil nuevo (nombre y duración) y añadir/editar/eliminar múltiples eventos temporalmente en memoria, persistiendo el perfil junto con todos sus eventos en Room de forma atómica al pulsar el botón final ("Crear perfil" / "Guardar cambios").
+- **Edición de Eventos:** Al deslizar o seleccionar un evento existente para editar, `EventEditorScreen` precarga la información del evento, muestra el botón de acción como **"Actualizar"** y actualiza el evento en lugar de duplicarlo.
 - **Previews:** `@Preview` obligatoria en cada componente y pantalla creada.
 - **Persistencia:** Base de datos Room (`profiles`, `events`, `custom_actions`).
 

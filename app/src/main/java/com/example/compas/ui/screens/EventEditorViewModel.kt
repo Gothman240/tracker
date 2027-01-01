@@ -75,6 +75,19 @@ class EventEditorViewModel(
         _offsetMinutes.value = minutes
     }
 
+    fun initForEvent(event: PreparationEvent) {
+        val presetActions = listOf("Revolver", "Dar vuelta", "Revisar")
+        if (event.title in presetActions) {
+            _selectedAction.value = event.title
+            _isCustomMode.value = false
+        } else {
+            _selectedAction.value = "Otro"
+            _isCustomMode.value = true
+            _customTitle.value = event.title
+        }
+        _offsetMinutes.value = event.scheduledOffsetMinutes
+    }
+
     fun requestDeleteCustomAction(action: CustomAction) {
         _actionToDelete.value = action
     }

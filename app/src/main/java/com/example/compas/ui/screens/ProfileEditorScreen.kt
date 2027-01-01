@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -56,8 +57,8 @@ fun ProfileEditorScreen(
     onNameChanged: (String) -> Unit = {},
     onDurationChanged: (Int) -> Unit = {},
     onAddEvent: (Int) -> Unit = {},
-    onEditEvent: (PreparationEvent, Int) -> Unit = { _, _ -> },
-    onDeleteEvent: (PreparationEvent) -> Unit = {}
+    onEditEvent: (PreparationEvent, Int, Int) -> Unit = { _, _, _ -> },
+    onDeleteEvent: (PreparationEvent) -> Unit = {},
 ) {
     var name by remember { mutableStateOf(profileToEdit?.name ?: "") }
     var durationMinutes by remember { mutableIntStateOf(profileToEdit?.estimatedDurationMinutes ?: 10) }
@@ -77,31 +78,32 @@ fun ProfileEditorScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             // Header with back button
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onCancel) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Volver",
-                        tint = MaterialTheme.colorScheme.onSurface
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 Text(
                     text = if (profileToEdit == null || profileToEdit.name.isBlank()) "Nueva preparación" else "Editar preparación",
                     style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
 
@@ -112,7 +114,7 @@ fun ProfileEditorScreen(
                     name = it
                     onNameChanged(it)
                 },
-                label = "Nombre"
+                label = "Nombre",
             )
 
             // Duration Field using CompasMinuteScrollField
@@ -123,47 +125,49 @@ fun ProfileEditorScreen(
                     durationMinutes = it
                     onDurationChanged(it)
                 },
-                maxMinutes = 60
+                maxMinutes = 60,
             )
 
             if (events.isEmpty()) {
                 Text(
                     text = "Eventos y recordatorios",
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
 
                 // Clickable Events Container Card matching the design screenshot
                 Card(
                     onClick = { onAddEvent(durationMinutes) },
                     shape = RoundedCornerShape(28.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    ),
+                    colors =
+                        CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        ),
                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(20.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Surface(
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.surfaceContainerHighest,
                             contentColor = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.height(48.dp)
+                            modifier = Modifier.height(48.dp),
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
+                                horizontalArrangement = Arrangement.Center,
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Add,
-                                    contentDescription = null
+                                    contentDescription = null,
                                 )
                             }
                         }
@@ -172,13 +176,13 @@ fun ProfileEditorScreen(
                             Text(
                                 text = "Agregar primer evento",
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "Creá un recordatorio para esta preparación",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -187,27 +191,28 @@ fun ProfileEditorScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = "Eventos y recordatorios",
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     OutlinedButton(
                         modifier = Modifier.heightIn(min = ButtonDefaults.ExtraSmallContainerHeight),
                         onClick = { onAddEvent(durationMinutes) },
                         shape = RoundedCornerShape(20.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
                         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
                     ) {
                         Text(
                             text = "+ Evento",
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
                         )
                     }
                 }
@@ -215,45 +220,48 @@ fun ProfileEditorScreen(
                 // List of events using CompasSwipeableCard
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
                 ) {
-                    items(events, key = { it.title + it.scheduledOffsetMinutes }) { event ->
+                    itemsIndexed(events, key = { _, it -> it.title + it.scheduledOffsetMinutes }) { index, event ->
                         CompasSwipeableCard(
-                            onEdit = { onEditEvent(event, durationMinutes) },
+                            onEdit = { onEditEvent(event, index, durationMinutes) },
                             onDelete = { eventPendingDelete = event },
                             shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
                             Card(
-                                onClick = { onEditEvent(event, durationMinutes) },
+                                onClick = { onEditEvent(event, index, durationMinutes) },
                                 shape = RoundedCornerShape(16.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                                ),
+                                colors =
+                                    CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                    ),
                                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
                                         Text(
                                             text = event.title.replaceFirstChar { it.uppercase() },
                                             style = MaterialTheme.typography.titleMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                         Text(
                                             text = "Minuto ${event.scheduledOffsetMinutes} • ${event.priority.name.lowercase()}",
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                 }
@@ -271,27 +279,33 @@ fun ProfileEditorScreen(
             Button(
                 onClick = {
                     if (name.isNotBlank()) {
-                        val profile = PreparationProfile(
-                            id = profileToEdit?.id ?: java.util.UUID.randomUUID().toString(),
-                            name = name,
-                            estimatedDurationMinutes = durationMinutes,
-                            events = events
-                        )
+                        val profile =
+                            PreparationProfile(
+                                id =
+                                    profileToEdit?.id ?: java.util.UUID
+                                        .randomUUID()
+                                        .toString(),
+                                name = name,
+                                estimatedDurationMinutes = durationMinutes,
+                                events = events,
+                            )
                         onSave(profile)
                     }
                 },
                 shape = RoundedCornerShape(28.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
             ) {
                 Text(
                     text = if (profileToEdit == null || profileToEdit.name.isBlank()) "Crear perfil" else "Guardar cambios",
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
         }
@@ -313,7 +327,7 @@ fun ProfileEditorScreen(
             },
             onDismiss = {
                 eventPendingDelete = null
-            }
+            },
         )
     }
 }
@@ -325,7 +339,7 @@ fun ProfileEditorNewPreview() {
         ProfileEditorScreen(
             profileToEdit = null,
             onSave = {},
-            onCancel = {}
+            onCancel = {},
         )
     }
 }
@@ -335,17 +349,19 @@ fun ProfileEditorNewPreview() {
 fun ProfileEditorEditPreview() {
     CompasTheme(darkTheme = true) {
         ProfileEditorScreen(
-            profileToEdit = PreparationProfile(
-                id = "1",
-                name = "Fideos con salsa",
-                estimatedDurationMinutes = 15,
-                events = listOf(
-                    PreparationEvent(title = "Hervir agua", scheduledOffsetMinutes = 5),
-                    PreparationEvent(title = "Agregar fideos", scheduledOffsetMinutes = 10)
-                )
-            ),
+            profileToEdit =
+                PreparationProfile(
+                    id = "1",
+                    name = "Fideos con salsa",
+                    estimatedDurationMinutes = 15,
+                    events =
+                        listOf(
+                            PreparationEvent(title = "Hervir agua", scheduledOffsetMinutes = 5),
+                            PreparationEvent(title = "Agregar fideos", scheduledOffsetMinutes = 10),
+                        ),
+                ),
             onSave = {},
-            onCancel = {}
+            onCancel = {},
         )
     }
 }

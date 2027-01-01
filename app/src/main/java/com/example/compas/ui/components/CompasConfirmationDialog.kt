@@ -20,7 +20,7 @@ fun CompasConfirmationDialog(
     dismissButtonText: String = "Cancelar",
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -33,9 +33,10 @@ fun CompasConfirmationDialog(
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
-                )
+                colors =
+                    ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
             ) {
                 Text(text = confirmButtonText)
             }
@@ -47,7 +48,7 @@ fun CompasConfirmationDialog(
         },
         shape = RoundedCornerShape(28.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -59,7 +60,7 @@ fun CompasConfirmationDialogPreview() {
             title = "¿Eliminar acción?",
             message = "¿Estás seguro de que deseas eliminar esta acción personalizada?",
             onConfirm = {},
-            onDismiss = {}
+            onDismiss = {},
         )
     }
 }
@@ -72,7 +73,7 @@ fun CompasConfirmationDialogDarkPreview() {
             title = "¿Eliminar acción?",
             message = "¿Estás seguro de que deseas eliminar esta acción personalizada?",
             onConfirm = {},
-            onDismiss = {}
+            onDismiss = {},
         )
     }
 }

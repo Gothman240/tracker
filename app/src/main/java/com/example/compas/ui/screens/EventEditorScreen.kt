@@ -46,6 +46,7 @@ import com.example.compas.ui.theme.CompasTheme
 fun EventEditorScreen(
     viewModel: EventEditorViewModel,
     maxDurationMinutes: Int,
+    isEditing: Boolean = false,
     onEventSaved: (PreparationEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -237,7 +238,7 @@ fun EventEditorScreen(
                     .height(56.dp)
             ) {
                 Text(
-                    text = "Guardar evento",
+                    text = if (isEditing) "Actualizar" else "Guardar evento",
                     style = MaterialTheme.typography.labelLarge
                 )
             }

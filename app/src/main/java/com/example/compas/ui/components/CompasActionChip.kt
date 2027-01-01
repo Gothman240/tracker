@@ -38,41 +38,51 @@ fun CompasActionChip(
     isSelected: Boolean,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
 
     val containerColor by animateColorAsState(
         targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-        label = "chip_container_color"
+        label = "chip_container_color",
     )
     val contentColor by animateColorAsState(
         targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-        label = "chip_content_color"
+        label = "chip_content_color",
     )
 
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = containerColor,
         contentColor = contentColor,
-        border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer),
-        modifier = modifier
-            .height(48.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick?.let {
-                    {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        it()
-                    }
-                }
-            )
+        border =
+            if (isSelected) {
+                BorderStroke(
+                    1.5.dp,
+                    MaterialTheme.colorScheme.primary,
+                )
+            } else {
+                BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer)
+            },
+        modifier =
+            modifier
+                .height(48.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick =
+                        onLongClick?.let {
+                            {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                it()
+                            }
+                        },
+                ),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+            horizontalArrangement = Arrangement.Center,
         ) {
             if (isSelected) {
                 Icon(
@@ -84,13 +94,13 @@ fun CompasActionChip(
                 Icon(
                     painter = iconPainter,
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(20.dp),
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge,
             )
         }
     }
@@ -105,7 +115,7 @@ fun CompasActionChipSelectedPreview() {
             iconPainter = painterResource(id = R.drawable.ic_revolver),
             isSelected = true,
             onClick = {},
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         )
     }
 }
@@ -119,7 +129,7 @@ fun CompasActionChipUnselectedDarkPreview() {
             iconPainter = painterResource(id = R.drawable.ic_dar_vuelta),
             isSelected = false,
             onClick = {},
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         )
     }
 }

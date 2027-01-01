@@ -16,60 +16,67 @@ import kotlinx.coroutines.launch
 
 sealed interface HomeUiState {
     data object Loading : HomeUiState
+
     data object Empty : HomeUiState
-    data class Content(val profiles: List<PreparationProfile>) : HomeUiState
+
+    data class Content(
+        val profiles: List<PreparationProfile>,
+    ) : HomeUiState
+
     data class ActiveSessionState(
         val activeSession: ActiveSession,
-        val profiles: List<PreparationProfile>
+        val profiles: List<PreparationProfile>,
     ) : HomeUiState
 }
 
 class HomeViewModel(
     private val profileRepository: PreparationProfileRepository,
-    private val activeSessionRepository: ActiveSessionRepository
+    private val activeSessionRepository: ActiveSessionRepository,
 ) : ViewModel() {
-
     private val _editingProfile = MutableStateFlow<PreparationProfile?>(null)
     val editingProfile: StateFlow<PreparationProfile?> = _editingProfile
 
-    val uiState: StateFlow<HomeUiState> = combine(
-        profileRepository.getProfiles(),
-        activeSessionRepository.getActiveSession()
-    ) { profiles, activeSession ->
-        when {
-            profiles.isEmpty() -> HomeUiState.Empty
-            activeSession != null && activeSession.status == "ACTIVE" -> HomeUiState.ActiveSessionState(activeSession, profiles)
-            else -> HomeUiState.Content(profiles)
-        }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.Eagerly,
-        initialValue = HomeUiState.Loading
-    )
+    val uiState: StateFlow<HomeUiState> =
+        combine(
+            profileRepository.getProfiles(),
+            activeSessionRepository.getActiveSession(),
+        ) { profiles, activeSession ->
+            when {
+                profiles.isEmpty() -> HomeUiState.Empty
+                activeSession != null && activeSession.status == "ACTIVE" -> HomeUiState.ActiveSessionState(activeSession, profiles)
+                else -> HomeUiState.Content(profiles)
+            }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = HomeUiState.Loading,
+        )
 
     fun selectProfileForEdit(profile: PreparationProfile?) {
         _editingProfile.value = profile ?: PreparationProfile(
             name = "",
             estimatedDurationMinutes = 10,
-            events = emptyList()
+            events = emptyList(),
         )
     }
 
     fun updateEditingProfileName(name: String) {
-        val current = _editingProfile.value ?: PreparationProfile(
-            name = name,
-            estimatedDurationMinutes = 10,
-            events = emptyList()
-        )
+        val current =
+            _editingProfile.value ?: PreparationProfile(
+                name = name,
+                estimatedDurationMinutes = 10,
+                events = emptyList(),
+            )
         _editingProfile.value = current.copy(name = name)
     }
 
     fun updateEditingProfileDuration(durationMinutes: Int) {
-        val current = _editingProfile.value ?: PreparationProfile(
-            name = "",
-            estimatedDurationMinutes = durationMinutes,
-            events = emptyList()
-        )
+        val current =
+            _editingProfile.value ?: PreparationProfile(
+                name = "",
+                estimatedDurationMinutes = durationMinutes,
+                events = emptyList(),
+            )
         _editingProfile.value = current.copy(estimatedDurationMinutes = durationMinutes)
     }
 
@@ -81,12 +88,32 @@ class HomeViewModel(
     }
 
     fun addEventToEditingProfile(event: PreparationEvent) {
-        val current = _editingProfile.value ?: PreparationProfile(
-            name = "",
-            estimatedDurationMinutes = 10,
-            events = emptyList()
-        )
+        val current =
+            _editingProfile.value ?: PreparationProfile(
+                name = "",
+                estimatedDurationMinutes = 10,
+                events = emptyList(),
+            )
         val updatedEvents = current.events.toMutableList().apply { add(event) }
+        _editingProfile.value = current.copy(events = updatedEvents)
+    }
+
+    fun addOrUpdateEditingProfileEvent(
+        event: PreparationEvent,
+        editIndex: Int? = null,
+    ) {
+        val current =
+            _editingProfile.value ?: PreparationProfile(
+                name = "",
+                estimatedDurationMinutes = 10,
+                events = emptyList(),
+            )
+        val updatedEvents = current.events.toMutableList()
+        if (editIndex != null && editIndex in updatedEvents.indices) {
+            updatedEvents[editIndex] = event
+        } else {
+            updatedEvents.add(event)
+        }
         _editingProfile.value = current.copy(events = updatedEvents)
     }
 
@@ -107,14 +134,18 @@ class HomeViewModel(
             val profile = profileRepository.getProfileById(profileId)
             if (profile != null) {
                 val snapshot = profile.createSessionSnapshot()
-                val activeSession = ActiveSession(
-                    id = java.util.UUID.randomUUID().toString(),
-                    profileId = profile.id,
-                    name = snapshot.name,
-                    estimatedDurationMinutes = snapshot.estimatedDurationMinutes,
-                    startTimeEpochMillis = System.currentTimeMillis(),
-                    events = snapshot.events
-                )
+                val activeSession =
+                    ActiveSession(
+                        id =
+                            java.util.UUID
+                                .randomUUID()
+                                .toString(),
+                        profileId = profile.id,
+                        name = snapshot.name,
+                        estimatedDurationMinutes = snapshot.estimatedDurationMinutes,
+                        startTimeEpochMillis = System.currentTimeMillis(),
+                        events = snapshot.events,
+                    )
                 activeSessionRepository.startActiveSession(activeSession)
             }
         }
