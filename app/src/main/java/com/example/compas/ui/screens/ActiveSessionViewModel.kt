@@ -34,6 +34,15 @@ class ActiveSessionViewModel(
         }
     }
 
+    fun extendEventOffset(eventId: String, additionalMinutes: Int = 2) {
+        val session = activeSession.value ?: return
+        viewModelScope.launch {
+            val event = session.events.find { it.id == eventId } ?: return@launch
+            val newOffset = event.scheduledOffsetMinutes + additionalMinutes
+            repository.updateEventOffset(eventId, newOffset)
+        }
+    }
+
     fun endSession() {
         viewModelScope.launch {
             repository.clearActiveSessions()

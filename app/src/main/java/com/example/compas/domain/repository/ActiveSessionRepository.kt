@@ -9,6 +9,7 @@ interface ActiveSessionRepository {
     suspend fun startActiveSession(session: ActiveSession)
     suspend fun updatePauseState(sessionId: String, isPaused: Boolean, elapsedPausedMillis: Long)
     suspend fun updateEventCompletion(eventId: String, isCompleted: Boolean)
+    suspend fun updateEventOffset(eventId: String, newOffsetMinutes: Int)
     suspend fun updateSessionStatus(sessionId: String, status: String)
     suspend fun clearActiveSessions()
 }

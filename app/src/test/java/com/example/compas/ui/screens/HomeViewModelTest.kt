@@ -65,6 +65,13 @@ class FakeActiveSessionRepository : ActiveSessionRepository {
         }
     }
 
+    override suspend fun updateEventOffset(eventId: String, newOffsetMinutes: Int) {
+        sessionFlow.value?.let { session ->
+            val updatedEvents = session.events.map { if (it.id == eventId) it.copy(scheduledOffsetMinutes = newOffsetMinutes) else it }
+            sessionFlow.value = session.copy(events = updatedEvents)
+        }
+    }
+
     override suspend fun updateSessionStatus(sessionId: String, status: String) {
         sessionFlow.value = sessionFlow.value?.copy(status = status)
     }
