@@ -47,6 +47,7 @@ fun EventEditorScreen(
     viewModel: EventEditorViewModel,
     maxDurationMinutes: Int,
     isEditing: Boolean = false,
+    existingId: String? = null,
     onEventSaved: (PreparationEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -224,7 +225,7 @@ fun EventEditorScreen(
             // Save Button
             Button(
                 onClick = {
-                    viewModel.createEvent(maxDurationMinutes) { event ->
+                    viewModel.createEvent(maxDurationMinutes, existingId = existingId) { event ->
                         onEventSaved(event)
                     }
                 },

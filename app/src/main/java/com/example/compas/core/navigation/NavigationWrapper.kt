@@ -65,7 +65,7 @@ fun NavigationWrapper(
                     navController.popBackStack()
                 },
                 onAddEvent = { duration ->
-                    navController.navigate(EventEditorRoute(profileId = route.profileId ?: "new", maxDurationMinutes = duration, eventIndex = null))
+                    navController.navigate(EventEditorRoute(profileId = route.profileId ?: "new", maxDurationMinutes = duration, eventIndex = -1))
                 },
                 onEditEvent = { _, index, duration ->
                     navController.navigate(EventEditorRoute(profileId = route.profileId ?: "new", maxDurationMinutes = duration, eventIndex = index))
@@ -79,21 +79,22 @@ fun NavigationWrapper(
         composable<EventEditorRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<EventEditorRoute>()
             val eventViewModel: EventEditorViewModel = koinViewModel()
+            val isEditing = route.eventIndex >= 0
+            val existingEvent = if (isEditing) viewModel.editingProfile.value?.events?.getOrNull(route.eventIndex) else null
 
-            route.eventIndex?.let { index ->
-                val profile = viewModel.editingProfile.value
-                val eventToEdit = profile?.events?.getOrNull(index)
-                if (eventToEdit != null) {
-                    eventViewModel.initForEvent(eventToEdit)
+            androidx.compose.runtime.LaunchedEffect(route.eventIndex) {
+                if (existingEvent != null) {
+                    eventViewModel.initForEvent(existingEvent)
                 }
             }
 
             EventEditorScreen(
                 viewModel = eventViewModel,
                 maxDurationMinutes = route.maxDurationMinutes,
-                isEditing = route.eventIndex != null,
+                isEditing = isEditing,
+                existingId = existingEvent?.id,
                 onEventSaved = { event ->
-                    viewModel.addOrUpdateEditingProfileEvent(event, route.eventIndex)
+                    viewModel.addOrUpdateEditingProfileEvent(event, if (isEditing) route.eventIndex else null)
                     navController.popBackStack()
                 },
                 onBack = {

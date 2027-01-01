@@ -225,7 +225,7 @@ fun ProfileEditorScreen(
                             .fillMaxWidth()
                             .weight(1f),
                 ) {
-                    itemsIndexed(events, key = { _, it -> it.title + it.scheduledOffsetMinutes }) { index, event ->
+                    itemsIndexed(events, key = { _, it -> it.id }) { index, event ->
                         CompasSwipeableCard(
                             onEdit = { onEditEvent(event, index, durationMinutes) },
                             onDelete = { eventPendingDelete = event },

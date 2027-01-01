@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -56,47 +54,40 @@ fun CompasActionChip(
         color = containerColor,
         contentColor = contentColor,
         border =
-            if (isSelected) {
-                BorderStroke(
-                    1.5.dp,
-                    MaterialTheme.colorScheme.primary,
-                )
-            } else {
-                BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer)
-            },
+        if (isSelected) {
+            BorderStroke(
+                1.5.dp,
+                MaterialTheme.colorScheme.primary,
+            )
+        } else {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainer)
+        },
         modifier =
-            modifier
-                .height(48.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick =
-                        onLongClick?.let {
-                            {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                it()
-                            }
-                        },
-                ),
+        modifier
+            .height(48.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick =
+                onLongClick?.let {
+                    {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        it()
+                    }
+                },
+            ),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
-            if (isSelected) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-            } else {
-                Icon(
-                    painter = iconPainter,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+            Icon(
+                painter = iconPainter,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = title,

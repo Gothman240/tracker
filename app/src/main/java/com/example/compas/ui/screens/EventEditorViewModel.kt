@@ -107,7 +107,11 @@ class EventEditorViewModel(
         _actionToDelete.value = null
     }
 
-    fun createEvent(maxDuration: Int, onEventCreated: (PreparationEvent) -> Unit) {
+    fun createEvent(
+        maxDuration: Int,
+        existingId: String? = null,
+        onEventCreated: (PreparationEvent) -> Unit
+    ) {
         val title = if (_isCustomMode.value) _customTitle.value.trim() else _selectedAction.value
 
         if (title.isBlank()) {
@@ -121,6 +125,7 @@ class EventEditorViewModel(
             }
 
             val event = PreparationEvent(
+                id = existingId ?: java.util.UUID.randomUUID().toString(),
                 title = title,
                 actionType = when (title.lowercase()) {
                     "revolver" -> ActionType.STIR
