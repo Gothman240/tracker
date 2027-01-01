@@ -1,22 +1,14 @@
-package com.example.compas.data.local
+package com.example.compas.data.local.dao
 
 import androidx.room.Dao
-import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Relation
 import androidx.room.Transaction
+import com.example.compas.data.local.entity.ActiveSessionEntity
+import com.example.compas.data.local.entity.ActiveSessionEventEntity
+import com.example.compas.data.local.entity.ActiveSessionWithEvents
 import kotlinx.coroutines.flow.Flow
-
-data class ActiveSessionWithEvents(
-    @Embedded val session: ActiveSessionEntity,
-    @Relation(
-        parentColumn = "id",
-        entityColumn = "sessionId"
-    )
-    val events: List<ActiveSessionEventEntity>
-)
 
 @Dao
 interface ActiveSessionDao {
@@ -36,7 +28,6 @@ interface ActiveSessionDao {
 
     @Transaction
     suspend fun startActiveSession(session: ActiveSessionEntity, events: List<ActiveSessionEventEntity>) {
-        // Clear any existing active sessions first
         clearActiveSessions()
         insertSession(session)
         insertEvents(events)

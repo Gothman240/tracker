@@ -1,9 +1,9 @@
 package com.example.compas.data.repository
 
-import com.example.compas.data.local.EventEntity
-import com.example.compas.data.local.ProfileDao
-import com.example.compas.data.local.ProfileEntity
-import com.example.compas.data.local.ProfileWithEvents
+import com.example.compas.data.local.dao.ProfileDao
+import com.example.compas.data.local.entity.EventEntity
+import com.example.compas.data.local.entity.ProfileEntity
+import com.example.compas.data.local.entity.ProfileWithEvents
 import com.example.compas.domain.model.ActionType
 import com.example.compas.domain.model.PreparationEvent
 import com.example.compas.domain.model.PreparationProfile

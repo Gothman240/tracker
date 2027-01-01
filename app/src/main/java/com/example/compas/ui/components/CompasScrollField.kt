@@ -2,6 +2,7 @@ package com.example.compas.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,10 +10,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -33,10 +38,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontSynthesis
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.compas.R
@@ -53,143 +66,226 @@ fun CompasMinuteScrollField(
     value: Int,
     onValueChanged: (Int) -> Unit,
     maxMinutes: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var isManualInput by remember { mutableStateOf(false) }
     var textInput by remember { mutableStateOf(value.toString()) }
+    var isError by remember { mutableStateOf(false) }
 
     val minVal = 1
-    val maxVal = maxMinutes
-    val itemCount = (maxVal - minVal) + 1
+    val itemCount = (maxMinutes - minVal) + 1
     val initialIndex = (value - minVal).coerceIn(0, (itemCount - 1).coerceAtLeast(0))
 
-    val scrollFieldState = rememberScrollFieldState(
-        itemCount = itemCount,
-        index = initialIndex
-    )
+    val scrollFieldState =
+        rememberScrollFieldState(
+            itemCount = itemCount,
+            index = initialIndex,
+        )
+    val focusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(value) {
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val gradientBrush =
+        remember(primaryColor) {
+            Brush.horizontalGradient(colors = listOf(Color.White, primaryColor))
+        }
+    val colors = ScrollFieldDefaults.colors()
+    val fieldHeight = ScrollFieldDefaults.ScrollFieldHeight
+
+    LaunchedEffect(value, isManualInput) {
         if (!isManualInput) {
             textInput = value.toString()
+            isError = false
         }
     }
 
-    val colors = ScrollFieldDefaults.colors()
+    LaunchedEffect(scrollFieldState.selectedOption) {
+        if (!isManualInput) {
+            val newValue = minVal + scrollFieldState.selectedOption
+            if (newValue != value) {
+                onValueChanged(newValue)
+            }
+        }
+    }
+
+    LaunchedEffect(isManualInput) {
+        if (isManualInput) {
+            focusRequester.requestFocus()
+        }
+    }
+
+    fun commitManualValue() {
+        val parsed = textInput.toIntOrNull()
+        if (parsed != null && parsed in minVal..maxMinutes) {
+            isError = false
+            onValueChanged(parsed)
+        } else {
+            isError = true
+        }
+    }
 
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        ),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Header row with label and toggle button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.bodyLargeEmphasized,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 IconButton(
-                    onClick = { isManualInput = !isManualInput }
+                    onClick = {
+                        if (isManualInput) {
+                            commitManualValue()
+                        } else {
+                            textInput = value.toString()
+                            isError = false
+                        }
+                        isManualInput = !isManualInput
+                    },
                 ) {
                     Icon(
-                        painter = painterResource(id = if (isManualInput) R.drawable.ic_swipe_vertical else R.drawable.ic_keyboard),
+                        painter =
+                            painterResource(
+                                id = if (isManualInput) R.drawable.ic_swipe_vertical else R.drawable.ic_keyboard,
+                            ),
                         contentDescription = if (isManualInput) "Cambiar a modo scroll" else "Cambiar a modo teclado",
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
 
-            // Input body: Manual keyboard input vs Material 3 Expressive ScrollField
-            if (isManualInput) {
-                OutlinedTextField(
-                    value = textInput,
-                    onValueChange = { input ->
-                        textInput = input
-                        val parsed = input.toIntOrNull()
-                        if (parsed != null) {
-                            val constrained = parsed.coerceIn(1, maxMinutes)
-                            onValueChanged(constrained)
-                        }
-                    },
-                    singleLine = true,
-                    label = { Text("Ingrese minutos (Máx: $maxMinutes)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                )
-            } else {
-                Row(
-                    modifier = Modifier
+            Row(
+                modifier =
+                    Modifier
                         .fillMaxWidth()
-                        .padding(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    val primaryColor = MaterialTheme.colorScheme.primary
-                    val gradientBrush = remember(primaryColor) {
-                        Brush.horizontalGradient(
-                            colors = listOf(Color.White, primaryColor)
+                        .height(fieldHeight)
+                        .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                if (isManualInput) {
+                    val borderColor =
+                        if (isError) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+                        }
+
+                    Box(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(MaterialTheme.colorScheme.inverseOnSurface)
+                                .border(1.5.dp, borderColor, RoundedCornerShape(16.dp))
+                                .padding(horizontal = 12.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicTextField(
+                            value = textInput,
+                            onValueChange = { raw ->
+                                val digitsOnly = raw.filter { it.isDigit() }.take(3)
+                                textInput = digitsOnly
+                                val parsed = digitsOnly.toIntOrNull()
+                                if (parsed != null && parsed in minVal..maxMinutes) {
+                                    isError = false
+                                    onValueChanged(parsed)
+                                } else {
+                                    isError = digitsOnly.isNotEmpty()
+                                }
+                            },
+                            singleLine = true,
+                            textStyle =
+                                MaterialTheme.typography.displayLargeEmphasized.copy(
+                                    brush = gradientBrush,
+                                    textAlign = TextAlign.Center,
+                                ),
+                            cursorBrush = SolidColor(primaryColor),
+                            keyboardOptions =
+                                KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
+                                    imeAction = ImeAction.Done,
+                                ),
+                            keyboardActions =
+                                KeyboardActions(
+                                    onDone = { commitManualValue() },
+                                ),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .focusRequester(focusRequester),
                         )
                     }
-
+                } else {
                     ScrollField(
                         state = scrollFieldState,
-                        modifier = Modifier.size(ScrollFieldDefaults.ScrollFieldHeight),
-                        contentDescription = "$label entre 1 y $maxMinutes",
+                        modifier = Modifier.size(fieldHeight),
+                        contentDescription = "$label entre $minVal y $maxMinutes",
                         fieldAccessibilityDescription = { index -> (minVal + index).toString() },
-                        colors = ScrollFieldDefaults.colors(containerColor = MaterialTheme.colorScheme.inverseOnSurface),
+                        colors =
+                            ScrollFieldDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.inverseOnSurface,
+                            ),
                         field = { index, selected, enabled ->
                             val valueToShow = minVal + index
-                            if (selected && !isManualInput) {
-                                LaunchedEffect(valueToShow) {
-                                    if (valueToShow != value) {
-                                        onValueChanged(valueToShow)
-                                    }
-                                }
-                            }
                             Box(modifier = Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) {
                                 Text(
                                     text = valueToShow.toString(),
-                                    style = (if (selected) {
-                                        MaterialTheme.typography.displayLargeEmphasized
-                                    } else {
-                                        MaterialTheme.typography.displaySmall
-                                    }).let { baseStyle ->
+                                    style =
+                                        (
+                                            if (selected) {
+                                                MaterialTheme.typography.displayLargeEmphasized
+                                            } else {
+                                                MaterialTheme.typography.displaySmall
+                                            }
+                                        ).let { base ->
+                                            if (selected) base.copy(brush = gradientBrush) else base
+                                        },
+                                    color =
                                         if (selected) {
-                                            baseStyle.copy(brush = gradientBrush)
+                                            Color.Unspecified
+                                        } else if (enabled) {
+                                            colors.contentColor
                                         } else {
-                                            baseStyle
-                                        }
-                                    },
-                                    color = if (selected) Color.Unspecified else when {
-                                        enabled -> colors.contentColor
-                                        else -> colors.disabledContentColor
-                                    }
+                                            colors.disabledContentColor
+                                        },
                                 )
                             }
-                        }
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "min",
-                        style = MaterialTheme.typography.displaySmallEmphasized.copy(
-                            brush = gradientBrush
-                        )
+                        },
                     )
                 }
+
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "min",
+                    style = MaterialTheme.typography.displaySmallEmphasized,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
+            if (isManualInput && isError) {
+                Text(
+                    text = "Ingresa un valor entre $minVal y $maxMinutes",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
         }
     }
@@ -205,7 +301,7 @@ fun CompasMinuteScrollFieldPreview() {
                 label = "Duración total estimada",
                 value = minutes,
                 onValueChanged = { minutes = it },
-                maxMinutes = 120
+                maxMinutes = 120,
             )
         }
     }
@@ -221,9 +317,8 @@ fun CompasMinuteScrollFieldLightPreview() {
                 label = "Duración total estimada",
                 value = minutes,
                 onValueChanged = { minutes = it },
-                maxMinutes = 120
+                maxMinutes = 120,
             )
         }
     }
 }
-

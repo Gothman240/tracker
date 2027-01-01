@@ -10,6 +10,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.compas.ui.screens.ActiveSessionScreen
 import com.example.compas.ui.screens.ActiveSessionViewModel
+import com.example.compas.ui.screens.EventEditorScreen
+import com.example.compas.ui.screens.EventEditorViewModel
 import com.example.compas.ui.screens.HomeScreen
 import com.example.compas.ui.screens.HomeViewModel
 import com.example.compas.ui.screens.ProfileEditorScreen
@@ -49,11 +51,53 @@ fun NavigationWrapper(
             val profileToEdit by viewModel.editingProfile.collectAsState()
             ProfileEditorScreen(
                 profileToEdit = profileToEdit,
+                onNameChanged = { name ->
+                    viewModel.updateEditingProfileName(name)
+                },
+                onDurationChanged = { duration ->
+                    viewModel.updateEditingProfileDuration(duration)
+                },
                 onSave = { profile ->
                     viewModel.saveProfile(profile)
                     navController.popBackStack()
                 },
                 onCancel = {
+                    navController.popBackStack()
+                },
+                onAddEvent = { duration ->
+                    navController.navigate(EventEditorRoute(profileId = route.profileId ?: "new", maxDurationMinutes = duration, eventIndex = -1))
+                },
+                onEditEvent = { _, index, duration ->
+                    navController.navigate(EventEditorRoute(profileId = route.profileId ?: "new", maxDurationMinutes = duration, eventIndex = index))
+                },
+                onDeleteEvent = { event ->
+                    viewModel.removeEventFromEditingProfile(event)
+                }
+            )
+        }
+
+        composable<EventEditorRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<EventEditorRoute>()
+            val eventViewModel: EventEditorViewModel = koinViewModel()
+            val isEditing = route.eventIndex >= 0
+            val existingEvent = if (isEditing) viewModel.editingProfile.value?.events?.getOrNull(route.eventIndex) else null
+
+            androidx.compose.runtime.LaunchedEffect(route.eventIndex) {
+                if (existingEvent != null) {
+                    eventViewModel.initForEvent(existingEvent)
+                }
+            }
+
+            EventEditorScreen(
+                viewModel = eventViewModel,
+                maxDurationMinutes = route.maxDurationMinutes,
+                isEditing = isEditing,
+                existingId = existingEvent?.id,
+                onEventSaved = { event ->
+                    viewModel.addOrUpdateEditingProfileEvent(event, if (isEditing) route.eventIndex else null)
+                    navController.popBackStack()
+                },
+                onBack = {
                     navController.popBackStack()
                 }
             )

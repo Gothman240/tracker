@@ -1,10 +1,13 @@
-package com.example.compas.data.local
+package com.example.compas.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import com.example.compas.data.local.entity.EventEntity
+import com.example.compas.data.local.entity.ProfileEntity
+import com.example.compas.data.local.entity.ProfileWithEvents
 import kotlinx.coroutines.flow.Flow
 
 @Dao
